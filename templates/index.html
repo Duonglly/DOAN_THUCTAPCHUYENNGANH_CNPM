@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FaunaID – Animal Identification</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* ── Top Navbar ────────────────────────────────────── */
+        .topnav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            background: rgba(15, 12, 41, 0.85);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .topnav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .topnav-logo-icon {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, #6c63ff, #3ec6e0);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #fff;
+        }
+
+        .topnav-logo-text {
+            font-size: 17px;
+            font-weight: 800;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .topnav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topnav-user {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .topnav-user i {
+            color: #7c73ff;
+        }
+
+        .btn-nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 15px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            background: rgba(255, 255, 255, 0.06);
+            color: rgba(255, 255, 255, 0.75);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background .2s, color .2s, border-color .2s;
+        }
+
+        .btn-nav:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-nav.primary {
+            background: linear-gradient(135deg, #6c63ff, #3ec6e0);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(108, 99, 255, 0.4);
+        }
+
+        .btn-nav.primary:hover {
+            filter: brightness(1.1);
+            background: linear-gradient(135deg, #6c63ff, #3ec6e0);
+        }
+
+        /* push body content below navbar */
+        .dashboard {
+            padding-top: 54px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── Top Navigation Bar ── -->
+    <nav class="topnav">
+        <a href="/" class="topnav-logo">
+            <div class="topnav-logo-icon"><i class="fas fa-paw"></i></div>
+            <span class="topnav-logo-text">FaunaID</span>
+        </a>
+        <div class="topnav-right">
+            {% if result %}
+            <a href="/feedback_page" class="btn-nav primary">
+                <i class="fas fa-star"></i> Đánh giá kết quả
+            </a>
+            {% endif %}
+            <span class="topnav-user">
+                <i class="fas fa-user-circle"></i>
+                {{ session.get('fullname', session.get('username', 'User')) }}
+            </span>
+            <a href="/logout" class="btn-nav">
+                <i class="fas fa-sign-out-alt"></i> Đăng xuất
+            </a>
+        </div>
+    </nav>
+
+    <div class="dashboard">
+        <!-- Cột trái: Recent Scans -->
+        <aside class="sidebar">
+            <h2><i class="fas fa-history"></i> Recent Scans</h2>
+            <div class="history-list">
+                {% for sess in sessions %}
+                <div class="history-item {% if sess.session_id == current_session_id %}active{% endif %}"
+                    onclick="restoreSession('{{ sess.session_id }}')">
+                    <img src="{{ sess.img_path }}" class="history-thumb">
+                    <div class="history-info">
+                        <h4>{{ sess.species }}</h4>
+                        <span class="timestamp">{{ sess.timestamp }}</span>
+                        {% if sess.chat_messages|length > 0 %}
+                        <span class="message-badge">{{ sess.chat_messages|length // 2 }} msgs</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </aside>
+
+        <!-- Khu vực chính: Upload & Identification -->
+        <main class="main-content">
+            <header>
+                <h1>Animal Identification</h1>
+                <p>Our AI neural network can identify various dog and cat breeds.</p>
+            </header>
+
+            <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                <div class="upload-zone" id="dropZone" onclick="document.getElementById('imageInput').click()">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <h3>Drag and drop animal photo</h3>
+                    <p>Support for high-res JPG, PNG</p>
+                    <input type="file" name="image" id="imageInput" accept="image/*" onchange="this.form.submit()"
+                        style="display:none">
+                    <button type="button" class="btn-upload">Upload Photo</button>
+                </div>
+            </form>
+
+            {% if result %}
+            <div class="result-area animate-in">
+                <img src="{{ result.img_path }}" class="preview-img">
+                <div class="result-card">
+                    <h3>{{ result.species }}</h3>
+                    <p>Confidence: {{ result.confidence }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </main>
+
+        <!-- Cột phải: AI Assistant -->
+        <section class="chat-window">
+            <div class="chat-header">
+                <i class="fas fa-robot"></i>
+                <div>
+                    <strong>DogCatBot</strong><br>
+                    <small><i class="fas fa-circle" style="color: #22c55e; font-size: 8px;"></i> Active Now</small>
+                </div>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    Chào bạn! Tôi là DogCatBot. Tôi có thể giúp bạn tìm hiểu về các loài vật vừa nhận diện.
+                </div>
+                {% if result and result.chat_messages %}
+                {% for msg in result.chat_messages %}
+                <div class="message {{ msg.role }} animate-in">{{ msg.text }}</div>
+                {% endfor %}
+                {% endif %}
+            </div>
+
+            <div id="quickReplies" class="quick-replies"
+                style="display: none; padding: 0 20px 10px 20px; display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn-quick" onclick="sendQuickReply('Nguồn gốc loài này?')">Nguồn gốc?</button>
+                <button class="btn-quick" onclick="sendQuickReply('Cách chăm sóc?')">Cách chăm sóc?</button>
+                <button class="btn-quick" onclick="sendQuickReply('Thức ăn phù hợp?')">Thức ăn?</button>
+                <button class="btn-quick" onclick="sendQuickReply('Con vật trong ảnh màu gì?')">Màu lông?</button>
+                <button class="btn-quick" onclick="sendQuickReply('Mô tả ngoại hình con vật trong ảnh')">Ngoại
+                    hình?</button>
+            </div>
+
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" class="chat-input" placeholder="Ask DogCatBot about the animal...">
+                <button class="btn-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Dữ liệu session hiện tại — truyền từ Flask xuống
+        let currentSpecies = "{{ result.species      if result else '' }}";
+        let currentImgPath = "{{ result.img_path     if result else '' }}";
+        let currentDetectionId = "{{ result.detection_id if result else '' }}";
+
+        // ── Restore session từ sidebar ────────────────────────
+        async function restoreSession(sessionId) {
+            try {
+                const response = await fetch(`/restore_session/${sessionId}`);
+                const data = await response.json();
+                if (!data.success) return;
+
+                const sess = data.session;
+
+                // Cập nhật biến state
+                currentSpecies = sess.species || '';
+                currentImgPath = sess.img_path || '';
+                currentDetectionId = sess.detection_id || sess.id || '';
+
+                // Cập nhật result area
+                const resultArea = document.querySelector('.result-area');
+                if (resultArea) {
+                    resultArea.querySelector('.preview-img').src = sess.img_path;
+                    resultArea.querySelector('h3').innerText = sess.species;
+                    resultArea.querySelector('p').innerText = 'Confidence: ' + sess.confidence;
+                } else {
+                    document.querySelector('.main-content').insertAdjacentHTML('beforeend', `
+                        <div class="result-area animate-in">
+                            <img src="${sess.img_path}" class="preview-img">
+                            <div class="result-card">
+                                <h3>${sess.species}</h3>
+                                <p>Confidence: ${sess.confidence}</p>
+                            </div>
+                        </div>
+                    `);
+                }
+
+                // Reload chat messages
+                const chatMessages = document.getElementById('chatMessages');
+                chatMessages.innerHTML = '<div class="message bot">Chào bạn! Tôi là DogCatBot. Tôi có thể giúp bạn tìm hiểu về các loài vật vừa nhận diện.</div>';
+                (sess.chat_messages || []).forEach(msg => appendMessage(msg.role, msg.text));
+
+                // Cập nhật active indicator sidebar
+                document.querySelectorAll('.history-item').forEach(el => el.classList.remove('active'));
+                event.target.closest('.history-item').classList.add('active');
+
+                // Hiện quick replies
+                document.getElementById('quickReplies').style.display = 'flex';
+
+            } catch (err) {
+                console.error('Restore session error:', err);
+            }
+        }
+
+        // ── Gửi tin nhắn ─────────────────────────────────────
+        function sendQuickReply(text) {
+            document.getElementById('chatInput').value = text;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message || !currentSpecies) return;
+
+            appendMessage('user', message);
+            input.value = '';
+
+            const loadingId = 'loading-' + Date.now();
+            appendMessage('bot', '...', loadingId);
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: message,
+                        species: currentSpecies,
+                        detection_id: currentDetectionId,
+                        img_path: currentImgPath,      // ← truyền ảnh để Gemini nhìn thấy
+                    })
+                });
+                const data = await response.json();
+                document.getElementById(loadingId)?.remove();
+                appendMessage('bot', data.reply || 'Xin lỗi, có lỗi xảy ra.');
+            } catch (err) {
+                document.getElementById(loadingId)?.remove();
+                appendMessage('bot', 'Không thể kết nối với máy chủ.');
+            }
+        }
+
+        // ── Helper append message ─────────────────────────────
+        function appendMessage(sender, text, id = null) {
+            const chatMessages = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = `message ${sender} animate-in`;
+            if (id) div.id = id;
+            div.innerText = text;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // ── Khởi tạo khi có kết quả ──────────────────────────
+        if (currentSpecies) {
+            document.getElementById('quickReplies').style.display = 'flex';
+            setTimeout(() => {
+                appendMessage('bot',
+                    `Tôi thấy bạn vừa tải lên ảnh một chú ${currentSpecies.replace(/_/g, ' ')}! ` +
+                    `Tôi đã xem ảnh và sẵn sàng trả lời mọi câu hỏi về ngoại hình, ` +
+                    `màu sắc, cách chăm sóc của chúng.`
+                );
+            }, 800);
+        }
+
+        document.getElementById('chatInput').addEventListener('keypress', e => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+
+</html>

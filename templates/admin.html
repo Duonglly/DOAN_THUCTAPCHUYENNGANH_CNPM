@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — PetVision</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #070809;
+            --surface: #0f1114;
+            --card: #141720;
+            --border: #1f2330;
+            --accent: #00e5ff;
+            --accent2: #0891b2;
+            --green: #22c55e;
+            --yellow: #f59e0b;
+            --red: #ef4444;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --mono: 'JetBrains Mono', monospace;
+            --sans: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 220px;
+            flex-shrink: 0;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-tag {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--accent);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .brand-name {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-section {
+            padding: 16px 12px 8px;
+        }
+
+        .nav-label {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 0 8px;
+            margin-bottom: 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.15s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            background: var(--card);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: rgba(0, 229, 255, 0.08);
+            color: var(--accent);
+        }
+
+        .nav-icon {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 16px 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ── Main ── */
+        .main {
+            flex: 1;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 56px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-badge {
+            padding: 4px 10px;
+            background: rgba(0, 229, 255, 0.1);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            border-radius: 20px;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--accent);
+        }
+
+        .btn-logout {
+            padding: 6px 14px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            color: var(--muted);
+            font-family: var(--sans);
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s;
+        }
+
+        .btn-logout:hover {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        /* ── Content panels ── */
+        .panel {
+            display: none;
+            padding: 28px;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .panel-header {
+            margin-bottom: 24px;
+            animation: fade-up 0.4s ease both;
+        }
+
+        .panel-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .panel-sub {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        @keyframes fade-up {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── KPI Cards ── */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .kpi-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            animation: fade-up 0.4s ease both;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--kpi-color, var(--accent));
+        }
+
+        .kpi-icon {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .kpi-val {
+            font-family: var(--mono);
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--kpi-color, var(--accent));
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* ── Grid 2 cols ── */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* ── Section card ── */
+        .section-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            animation: fade-up 0.4s ease both;
+        }
+
+        .section-head {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-head-title {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-body {
+            padding: 20px;
+        }
+
+        /* ── Bar chart ── */
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bar-label {
+            font-size: 12px;
+            color: var(--muted);
+            width: 130px;
+            flex-shrink: 0;
+            text-transform: capitalize;
+        }
+
+        .bar-track {
+            flex: 1;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--accent2), var(--accent));
+            transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .bar-val {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--accent);
+            width: 30px;
+            text-align: right;
+        }
+
+        /* ── Table ── */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 10px 14px;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+            font-weight: 400;
+        }
+
+        .data-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(31, 35, 48, 0.6);
+            color: var(--text);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .badge-green {
+            background: rgba(34, 197, 94, 0.12);
+            color: var(--green);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+        }
+
+        .badge-red {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--red);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .badge-blue {
+            background: rgba(0, 229, 255, 0.1);
+            color: var(--accent);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+        }
+
+        .badge-yellow {
+            background: rgba(245, 158, 11, 0.12);
+            color: var(--yellow);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+
+        /* Stars display */
+        .stars {
+            color: var(--yellow);
+            letter-spacing: -2px;
+        }
+
+        /* Confidence bar inline */
+        .conf-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .conf-track {
+            flex: 1;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            max-width: 80px;
+        }
+
+        .conf-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .conf-val {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--accent);
+        }
+
+        /* Donut chart (CSS only) */
+        .donut-wrap {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .donut {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .donut-legend {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .legend-name {
+            color: var(--muted);
+            flex: 1;
+            text-transform: capitalize;
+        }
+
+        .legend-val {
+            font-family: var(--mono);
+            font-size: 12px;
+        }
+
+        /* Refresh btn */
+        .btn-refresh {
+            padding: 5px 12px;
+            background: rgba(0, 229, 255, 0.08);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            border-radius: 6px;
+            color: var(--accent);
+            font-size: 12px;
+            cursor: pointer;
+            font-family: var(--sans);
+            transition: all 0.15s;
+        }
+
+        .btn-refresh:hover {
+            background: rgba(0, 229, 255, 0.15);
+        }
+
+        /* Loading skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, var(--border) 25%, var(--card) 50%, var(--border) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 4px;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* Empty state */
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .empty-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        /* Scrollable table */
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            padding: 12px 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .page-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border);
+            background: transparent;
+            border-radius: 6px;
+            color: var(--muted);
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .page-btn:hover,
+        .page-btn.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(0, 229, 255, 0.06);
+        }
+
+        /* Filter bar */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filter-input {
+            padding: 8px 12px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 13px;
+            outline: none;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .filter-input:focus {
+            border-color: var(--accent);
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            border-color: var(--accent);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-tag">Admin Panel</div>
+            <div class="brand-name">🐾 PetVision</div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-label">Tổng quan</div>
+            <button class="nav-item active" onclick="showPanel('dashboard')">
+                <span class="nav-icon">📊</span> Dashboard
+            </button>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-label">Dữ liệu</div>
+            <button class="nav-item" onclick="showPanel('detections')">
+                <span class="nav-icon">🔍</span> Nhận diện
+            </button>
+            <button class="nav-item" onclick="showPanel('feedbacks')">
+                <span class="nav-icon">💬</span> Feedback
+            </button>
+            <button class="nav-item" onclick="showPanel('chats')">
+                <span class="nav-icon">🤖</span> Chat AI
+            </button>
+            <button class="nav-item" onclick="showPanel('users')">
+                <span class="nav-icon">👥</span> Người dùng
+            </button>
+            <button class="nav-item" onclick="showPanel('species')">
+                <span class="nav-icon">🐾</span> Thống kê giống
+            </button>
+        </div>
+
+        <div class="sidebar-footer">
+            <a href="/" class="nav-item">
+                <span class="nav-icon">🏠</span> Về trang chủ
+            </a>
+            <a href="/logout" class="nav-item" style="color: var(--red);">
+                <span class="nav-icon">🚪</span> Đăng xuất
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+        <div class="topbar">
+            <span class="topbar-title" id="topbarTitle">Dashboard</span>
+            <div class="topbar-right">
+                <span class="admin-badge">ADMIN</span>
+                <span style="font-size:13px; color:var(--muted)">{{ session.username }}</span>
+                <a href="/logout" class="btn-logout">Đăng xuất</a>
+            </div>
+        </div>
+
+        <!-- ── DASHBOARD ── -->
+        <div class="panel active" id="panel-dashboard">
+            <div class="panel-header">
+                <div class="panel-title">Tổng quan hệ thống</div>
+                <div class="panel-sub">Dữ liệu realtime từ cơ sở dữ liệu</div>
+            </div>
+
+            <div class="kpi-grid" id="kpiGrid">
+                <div class="kpi-card" style="--kpi-color: var(--accent)">
+                    <div class="kpi-icon">🔍</div>
+                    <div class="kpi-val" id="kpi-detections">—</div>
+                    <div class="kpi-label">Tổng nhận diện</div>
+                </div>
+                <div class="kpi-card" style="--kpi-color: var(--green)">
+                    <div class="kpi-icon">👥</div>
+                    <div class="kpi-val" id="kpi-users">—</div>
+                    <div class="kpi-label">Người dùng</div>
+                </div>
+                <div class="kpi-card" style="--kpi-color: var(--yellow)">
+                    <div class="kpi-icon">💬</div>
+                    <div class="kpi-val" id="kpi-feedbacks">—</div>
+                    <div class="kpi-label">Feedback nhận được</div>
+                </div>
+                <div class="kpi-card" style="--kpi-color: #a78bfa">
+                    <div class="kpi-icon">🤖</div>
+                    <div class="kpi-val" id="kpi-chats">—</div>
+                    <div class="kpi-label">Tin nhắn chat</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <!-- Biểu đồ giống -->
+                <div class="section-card">
+                    <div class="section-head">
+                        <span class="section-head-title">🐾 Nhận diện theo giống</span>
+                        <button class="btn-refresh" onclick="loadDashboard()">↺ Refresh</button>
+                    </div>
+                    <div class="section-body">
+                        <div class="bar-chart" id="speciesChart">
+                            <div class="skeleton" style="height:14px; width:100%"></div>
+                            <div class="skeleton" style="height:14px; width:80%"></div>
+                            <div class="skeleton" style="height:14px; width:60%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accuracy overview -->
+                <div class="section-card">
+                    <div class="section-head">
+                        <span class="section-head-title">✅ Độ chính xác (từ feedback)</span>
+                    </div>
+                    <div class="section-body">
+                        <div id="accuracyStats">
+                            <div class="skeleton" style="height:80px; width:100%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent detections -->
+            <div class="section-card">
+                <div class="section-head">
+                    <span class="section-head-title">🕐 Nhận diện gần đây</span>
+                </div>
+                <div class="table-scroll">
+                    <table class="data-table" id="recentTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Giống</th>
+                                <th>Confidence</th>
+                                <th>Người dùng</th>
+                                <th>Thời gian</th>
+                                <th>Feedback</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentBody">
+                            <tr>
+                                <td colspan="6" class="empty">Đang tải...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── DETECTIONS ── -->
+        <div class="panel" id="panel-detections">
+            <div class="panel-header">
+                <div class="panel-title">Lịch sử nhận diện</div>
+                <div class="panel-sub">Toàn bộ lịch sử nhận diện ảnh</div>
+            </div>
+            <div class="section-card">
+                <div class="section-head">
+                    <span class="section-head-title">🔍 Danh sách</span>
+                    <button class="btn-refresh" onclick="loadDetections()">↺ Refresh</button>
+                </div>
+                <div style="padding: 16px 20px 0;">
+                    <div class="filter-bar">
+                        <input class="filter-input" type="text" id="detSearch" placeholder="Tìm theo giống, session..."
+                            oninput="filterDetections()">
+                        <select class="filter-select" id="detSpecies" onchange="filterDetections()">
+                            <option value="">Tất cả giống</option>
+                            <option>british_shorthair</option>
+                            <option>golden_retriever</option>
+                            <option>husky</option>
+                            <option>other</option>
+                            <option>persian_cat</option>
+                            <option>poodle</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Ảnh</th>
+                                <th>Giống</th>
+                                <th>Confidence</th>
+                                <th>Session</th>
+                                <th>Thời gian</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detectionsBody">
+                            <tr>
+                                <td colspan="6" class="empty">Đang tải...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="detPagination"></div>
+            </div>
+        </div>
+
+        <!-- ── FEEDBACKS ── -->
+        <div class="panel" id="panel-feedbacks">
+            <div class="panel-header">
+                <div class="panel-title">Feedback người dùng</div>
+                <div class="panel-sub">Đánh giá và phản hồi từ người dùng</div>
+            </div>
+            <div class="grid-3" id="feedbackKpi" style="margin-bottom:20px"></div>
+            <div class="section-card">
+                <div class="section-head">
+                    <span class="section-head-title">💬 Danh sách feedback</span>
+                    <button class="btn-refresh" onclick="loadFeedbacks()">↺ Refresh</button>
+                </div>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Giống dự đoán</th>
+                                <th>Đúng/Sai</th>
+                                <th>Giống thật</th>
+                                <th>Rating</th>
+                                <th>Ghi chú</th>
+                                <th>Thời gian</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feedbacksBody">
+                            <tr>
+                                <td colspan="7" class="empty">Đang tải...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── CHATS ── -->
+        <div class="panel" id="panel-chats">
+            <div class="panel-header">
+                <div class="panel-title">Lịch sử Chat AI</div>
+                <div class="panel-sub">Toàn bộ hội thoại với chatbot</div>
+            </div>
+            <div class="section-card">
+                <div class="section-head">
+                    <span class="section-head-title">🤖 Tin nhắn</span>
+                    <button class="btn-refresh" onclick="loadChats()">↺ Refresh</button>
+                </div>
+                <div style="padding:12px 20px 0">
+                    <div class="filter-bar">
+                        <input class="filter-input" type="text" id="chatSearch" placeholder="Tìm nội dung tin nhắn..."
+                            oninput="filterChats()">
+                        <select class="filter-select" id="chatRole" onchange="filterChats()">
+                            <option value="">Tất cả</option>
+                            <option value="user">User</option>
+                            <option value="bot">Bot</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Vai trò</th>
+                                <th>Giống</th>
+                                <th>Nội dung</th>
+                                <th>Thời gian</th>
+                            </tr>
+                        </thead>
+                        <tbody id="chatsBody">
+                            <tr>
+                                <td colspan="5" class="empty">Đang tải...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="chatPagination"></div>
+            </div>
+        </div>
+
+        <!-- ── USERS ── -->
+        <div class="panel" id="panel-users">
+            <div class="panel-header">
+                <div class="panel-title">Quản lý người dùng</div>
+                <div class="panel-sub">Danh sách tài khoản trong hệ thống</div>
+            </div>
+            <div class="section-card">
+                <div class="section-head">
+                    <span class="section-head-title">👥 Danh sách</span>
+                    <button class="btn-refresh" onclick="loadUsers()">↺ Refresh</button>
+                </div>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Họ tên</th>
+                                <th>Email</th>
+                                <th>Ngày tạo</th>
+                                <th>Lần cuối đăng nhập</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersBody">
+                            <tr>
+                                <td colspan="6" class="empty">Đang tải...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SPECIES STATS ── -->
+        <div class="panel" id="panel-species">
+            <div class="panel-header">
+                <div class="panel-title">Thống kê theo giống</div>
+                <div class="panel-sub">Phân tích chi tiết từng giống chó mèo</div>
+            </div>
+            <div id="speciesGrid" class="grid-2"></div>
+        </div>
+
+    </div><!-- /main -->
+
+    <script>
+        const PANELS = ['dashboard', 'detections', 'feedbacks', 'chats', 'users', 'species'];
+        let allDetections = [], allChats = [], detPage = 1, chatPage = 1;
+        const PAGE_SIZE = 20;
+
+        // ── Navigation ────────────────────────────────────────────
+        function showPanel(name) {
+            PANELS.forEach(p => {
+                document.getElementById('panel-' + p).classList.toggle('active', p === name);
+            });
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.toggle('active', el.textContent.toLowerCase().includes(
+                    name === 'dashboard' ? 'dashboard' :
+                        name === 'detections' ? 'nhận diện' :
+                            name === 'feedbacks' ? 'feedback' :
+                                name === 'chats' ? 'chat' :
+                                    name === 'users' ? 'người dùng' : 'giống'
+                ));
+            });
+            const titles = {
+                dashboard: 'Dashboard', detections: 'Lịch sử nhận diện',
+                feedbacks: 'Feedback', chats: 'Chat AI', users: 'Người dùng', species: 'Thống kê giống'
+            };
+            document.getElementById('topbarTitle').textContent = titles[name] || name;
+
+            if (name === 'dashboard') loadDashboard();
+            if (name === 'detections') loadDetections();
+            if (name === 'feedbacks') loadFeedbacks();
+            if (name === 'chats') loadChats();
+            if (name === 'users') loadUsers();
+            if (name === 'species') loadSpecies();
+        }
+
+        // ── Helpers ───────────────────────────────────────────────
+        const fmt = (v, dec = 1) => v == null ? '—' : (+v).toFixed(dec);
+        const stars = n => n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '—';
+        const trunc = (s, n = 50) => s && s.length > n ? s.slice(0, n) + '…' : (s || '—');
+        const fmtDate = s => s ? s.replace('T', ' ').slice(0, 16) : '—';
+
+        function confBar(conf) {
+            const pct = Math.round(conf);
+            return `<div class="conf-bar">
+            <div class="conf-track"><div class="conf-fill" style="width:${pct}%"></div></div>
+            <span class="conf-val">${fmt(conf)}%</span>
+        </div>`;
+        }
+
+        function paginate(data, page, size) {
+            const total = Math.ceil(data.length / size);
+            return { items: data.slice((page - 1) * size, page * size), total, page };
+        }
+
+        function renderPagination(containerId, total, current, onPage) {
+            const el = document.getElementById(containerId);
+            if (!el || total <= 1) { if (el) el.innerHTML = ''; return; }
+            let html = '';
+            if (current > 1) html += `<button class="page-btn" onclick="${onPage}(${current - 1})">‹</button>`;
+            for (let i = Math.max(1, current - 2); i <= Math.min(total, current + 2); i++) {
+                html += `<button class="page-btn ${i === current ? 'active' : ''}" onclick="${onPage}(${i})">${i}</button>`;
+            }
+            if (current < total) html += `<button class="page-btn" onclick="${onPage}(${current + 1})">›</button>`;
+            el.innerHTML = html;
+        }
+
+        // ── Dashboard ─────────────────────────────────────────────
+        async function loadDashboard() {
+            try {
+                const [stats, recent, kpi] = await Promise.all([
+                    fetch('/api/stats').then(r => r.json()),
+                    fetch('/api/history?limit=10').then(r => r.json()),
+                    fetch('/api/admin/kpi').then(r => r.json()),
+                ]);
+
+                // KPI
+                document.getElementById('kpi-detections').textContent = kpi.total_detections ?? '—';
+                document.getElementById('kpi-users').textContent = kpi.total_users ?? '—';
+                document.getElementById('kpi-feedbacks').textContent = kpi.total_feedbacks ?? '—';
+                document.getElementById('kpi-chats').textContent = kpi.total_chats ?? '—';
+
+                // Species bar chart
+                const maxCount = Math.max(...stats.species_stats.map(s => s.total_count || 0), 1);
+                document.getElementById('speciesChart').innerHTML = stats.species_stats.map(s => `
+                <div class="bar-row">
+                    <span class="bar-label">${s.species.replace(/_/g, ' ')}</span>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width:${Math.round((s.total_count / maxCount) * 100)}%"></div>
+                    </div>
+                    <span class="bar-val">${s.total_count}</span>
+                </div>
+            `).join('');
+
+                // Accuracy from feedback
+                document.getElementById('accuracyStats').innerHTML = `
+                <div style="display:flex; gap:24px; align-items:center; flex-wrap:wrap">
+                    <div style="text-align:center">
+                        <div style="font-family:var(--mono); font-size:40px; font-weight:600; color:var(--green)">${fmt(kpi.accuracy_pct)}%</div>
+                        <div style="font-size:12px; color:var(--muted); margin-top:4px">Chính xác (từ feedback)</div>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:8px; flex:1">
+                        <div style="display:flex; justify-content:space-between; font-size:13px">
+                            <span style="color:var(--green)">✅ Đúng</span>
+                            <span style="font-family:var(--mono)">${kpi.correct_feedbacks ?? 0}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:13px">
+                            <span style="color:var(--red)">❌ Sai</span>
+                            <span style="font-family:var(--mono)">${kpi.wrong_feedbacks ?? 0}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:13px">
+                            <span style="color:var(--yellow)">⭐ Rating TB</span>
+                            <span style="font-family:var(--mono)">${fmt(kpi.avg_rating)} / 5</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+                // Recent table
+                document.getElementById('recentBody').innerHTML = recent.length ? recent.map(r => `
+                <tr>
+                    <td style="font-family:var(--mono); color:var(--muted)">#${r.id}</td>
+                    <td><span class="badge badge-blue">${(r.species || '').replace(/_/g, ' ')}</span></td>
+                    <td>${confBar(r.confidence)}</td>
+                    <td style="font-family:var(--mono); font-size:11px; color:var(--muted)">${(r.session_id || '').slice(0, 8)}…</td>
+                    <td style="color:var(--muted); font-size:12px">${fmtDate(r.created_at)}</td>
+                    <td>${r.is_correct === 1 ? '<span class="badge badge-green">✓ Đúng</span>' : r.is_correct === 0 ? '<span class="badge badge-red">✗ Sai</span>' : '<span style="color:var(--muted);font-size:12px">—</span>'}</td>
+                </tr>
+            `).join('') : '<tr><td colspan="6" class="empty"><div class="empty-icon">📭</div>Chưa có dữ liệu</td></tr>';
+
+            } catch (e) {
+                console.error('Dashboard error:', e);
+            }
+        }
+
+        // ── Detections ────────────────────────────────────────────
+        async function loadDetections() {
+            const res = await fetch('/api/admin/detections');
+            allDetections = await res.json();
+            renderDetections(1);
+        }
+
+        function filterDetections() {
+            const q = document.getElementById('detSearch').value.toLowerCase();
+            const sp = document.getElementById('detSpecies').value;
+            const filtered = allDetections.filter(r =>
+                (!q || (r.species || '').includes(q) || (r.session_id || '').includes(q)) &&
+                (!sp || r.species === sp)
+            );
+            renderDetectionRows(filtered, 1);
+        }
+
+        function renderDetections(page) {
+            detPage = page;
+            renderDetectionRows(allDetections, page);
+        }
+
+        function renderDetectionRows(data, page) {
+            const { items, total } = paginate(data, page, PAGE_SIZE);
+            document.getElementById('detectionsBody').innerHTML = items.length ? items.map(r => `
+            <tr>
+                <td style="font-family:var(--mono); color:var(--muted)">#${r.id}</td>
+                <td>${r.img_name ? `<span style="font-size:12px; color:var(--muted)">${r.img_name}</span>` : '—'}</td>
+                <td><span class="badge badge-blue">${(r.species || '').replace(/_/g, ' ')}</span></td>
+                <td>${confBar(r.confidence)}</td>
+                <td style="font-family:var(--mono); font-size:11px; color:var(--muted)">${(r.session_id || '').slice(0, 12)}…</td>
+                <td style="color:var(--muted); font-size:12px">${fmtDate(r.created_at)}</td>
+            </tr>
+        `).join('') : '<tr><td colspan="6" class="empty">Không có kết quả</td></tr>';
+            renderPagination('detPagination', total, page, 'renderDetections');
+        }
+
+        // ── Feedbacks ─────────────────────────────────────────────
+        async function loadFeedbacks() {
+            const data = await fetch('/api/admin/feedbacks').then(r => r.json());
+            const correct = data.filter(r => r.is_correct == 1).length;
+            const wrong = data.filter(r => r.is_correct == 0).length;
+            const ratings = data.filter(r => r.rating).map(r => r.rating);
+            const avgR = ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length) : 0;
+
+            document.getElementById('feedbackKpi').innerHTML = `
+            <div class="section-card" style="padding:20px; text-align:center">
+                <div style="font-size:32px; font-weight:700; color:var(--green); font-family:var(--mono)">${correct}</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:4px">✅ Đúng</div>
+            </div>
+            <div class="section-card" style="padding:20px; text-align:center">
+                <div style="font-size:32px; font-weight:700; color:var(--red); font-family:var(--mono)">${wrong}</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:4px">❌ Sai</div>
+            </div>
+            <div class="section-card" style="padding:20px; text-align:center">
+                <div style="font-size:32px; font-weight:700; color:var(--yellow); font-family:var(--mono)">${fmt(avgR)}</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:4px">⭐ Rating TB</div>
+            </div>
+        `;
+
+            document.getElementById('feedbacksBody').innerHTML = data.length ? data.map(r => `
+            <tr>
+                <td style="font-family:var(--mono); color:var(--muted)">#${r.id}</td>
+                <td><span class="badge badge-blue">${(r.predicted || '').replace(/_/g, ' ')}</span></td>
+                <td>${r.is_correct == 1 ? '<span class="badge badge-green">✓ Đúng</span>' : '<span class="badge badge-red">✗ Sai</span>'}</td>
+                <td>${r.correct_label ? `<span class="badge badge-yellow">${r.correct_label.replace(/_/g, ' ')}</span>` : '—'}</td>
+                <td><span class="stars">${stars(r.rating)}</span></td>
+                <td style="font-size:12px; color:var(--muted)">${trunc(r.note, 40)}</td>
+                <td style="color:var(--muted); font-size:12px">${fmtDate(r.created_at)}</td>
+            </tr>
+        `).join('') : '<tr><td colspan="7" class="empty"><div class="empty-icon">📭</div>Chưa có feedback</td></tr>';
+        }
+
+        // ── Chats ─────────────────────────────────────────────────
+        async function loadChats() {
+            const res = await fetch('/api/admin/chats');
+            allChats = await res.json();
+            renderChats(1);
+        }
+
+        function filterChats() {
+            const q = document.getElementById('chatSearch').value.toLowerCase();
+            const role = document.getElementById('chatRole').value;
+            const filtered = allChats.filter(r =>
+                (!q || (r.message || '').toLowerCase().includes(q)) &&
+                (!role || r.role === role)
+            );
+            renderChatRows(filtered, 1);
+        }
+
+        function renderChats(page) {
+            chatPage = page;
+            renderChatRows(allChats, page);
+        }
+
+        function renderChatRows(data, page) {
+            const { items, total } = paginate(data, page, PAGE_SIZE);
+            document.getElementById('chatsBody').innerHTML = items.length ? items.map(r => `
+            <tr>
+                <td style="font-family:var(--mono); color:var(--muted)">#${r.id}</td>
+                <td>${r.role === 'user'
+                    ? '<span class="badge badge-blue">👤 User</span>'
+                    : '<span class="badge badge-green">🤖 Bot</span>'}</td>
+                <td style="font-size:12px; color:var(--muted)">${(r.species || '').replace(/_/g, ' ')}</td>
+                <td style="font-size:13px">${trunc(r.message, 60)}</td>
+                <td style="color:var(--muted); font-size:12px">${fmtDate(r.created_at)}</td>
+            </tr>
+        `).join('') : '<tr><td colspan="5" class="empty">Không có kết quả</td></tr>';
+            renderPagination('chatPagination', total, page, 'renderChats');
+        }
+
+        // ── Users ─────────────────────────────────────────────────
+        async function loadUsers() {
+            const data = await fetch('/api/admin/users').then(r => r.json());
+            document.getElementById('usersBody').innerHTML = data.length ? data.map(r => `
+            <tr>
+                <td style="font-family:var(--mono); color:var(--muted)">#${r.id}</td>
+                <td style="font-weight:600">${r.username}</td>
+                <td>${r.fullname || '—'}</td>
+                <td style="color:var(--muted); font-size:13px">${r.email || '—'}</td>
+                <td style="color:var(--muted); font-size:12px">${fmtDate(r.created_at)}</td>
+                <td style="color:var(--muted); font-size:12px">${fmtDate(r.last_login)}</td>
+            </tr>
+        `).join('') : '<tr><td colspan="6" class="empty"><div class="empty-icon">👥</div>Chưa có người dùng</td></tr>';
+        }
+
+        // ── Species Stats ─────────────────────────────────────────
+        async function loadSpecies() {
+            const data = await fetch('/api/stats').then(r => r.json());
+            document.getElementById('speciesGrid').innerHTML = data.species_stats.map(s => `
+            <div class="section-card" style="animation: fade-up 0.4s ease both">
+                <div class="section-head">
+                    <span class="section-head-title">🐾 ${s.species.replace(/_/g, ' ')}</span>
+                    <span class="badge badge-blue">${s.total_count} lần</span>
+                </div>
+                <div class="section-body">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px">
+                        <div>
+                            <div style="font-size:11px; color:var(--muted); margin-bottom:4px">AVG CONFIDENCE</div>
+                            <div style="font-family:var(--mono); font-size:20px; color:var(--accent)">${fmt(s.avg_confidence)}%</div>
+                        </div>
+                        <div>
+                            <div style="font-size:11px; color:var(--muted); margin-bottom:4px">MAX</div>
+                            <div style="font-family:var(--mono); font-size:20px; color:var(--green)">${fmt(s.max_confidence)}%</div>
+                        </div>
+                        <div>
+                            <div style="font-size:11px; color:var(--muted); margin-bottom:4px">FEEDBACK ĐÚNG</div>
+                            <div style="font-family:var(--mono); font-size:20px; color:var(--yellow)">${s.correct_feedbacks ?? 0}</div>
+                        </div>
+                        <div>
+                            <div style="font-size:11px; color:var(--muted); margin-bottom:4px">LẦN CUỐI</div>
+                            <div style="font-size:12px; color:var(--muted)">${fmtDate(s.last_seen)}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        }
+
+        // ── Init ──────────────────────────────────────────────────
+        loadDashboard();
+    </script>
+</body>
+
+</html>

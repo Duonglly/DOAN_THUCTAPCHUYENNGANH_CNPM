@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FaunaID – Phản hồi kết quả</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29 0%, #1a1a4e 40%, #24243e 100%);
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 32px 16px 64px;
+        }
+
+        /* ── Top bar ─────────────────────────────────────────── */
+        .topbar {
+            width: 100%;
+            max-width: 780px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #6c63ff, #3ec6e0);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #fff;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .btn-back {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background .2s, color .2s;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+        }
+
+        /* ── Main card ───────────────────────────────────────── */
+        .card {
+            width: 100%;
+            max-width: 780px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+            animation: slideUp .5s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Result header */
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 28px 32px;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .result-thumb {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 16px;
+            border: 2px solid rgba(108, 99, 255, 0.5);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            flex-shrink: 0;
+        }
+
+        .result-thumb-placeholder {
+            width: 110px;
+            height: 110px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 36px;
+            flex-shrink: 0;
+        }
+
+        .result-meta h2 {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a78bfa, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+
+        .result-meta .conf {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(108, 99, 255, 0.18);
+            border: 1px solid rgba(108, 99, 255, 0.35);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #a78bfa;
+            margin-bottom: 10px;
+        }
+
+        .top3 {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .top3-item {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        /* Form body */
+        .form-body {
+            padding: 32px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .section-title i {
+            color: #7c73ff;
+        }
+
+        /* Correct / Wrong */
+        .verdict-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .verdict-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 14px;
+            border-radius: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.55);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .25s;
+        }
+
+        .verdict-btn:hover {
+            border-color: rgba(255, 255, 255, 0.25);
+            color: #fff;
+        }
+
+        .verdict-btn.correct.selected {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.12);
+            color: #86efac;
+            box-shadow: 0 0 16px rgba(34, 197, 94, 0.2);
+        }
+
+        .verdict-btn.wrong.selected {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.12);
+            color: #fca5a5;
+            box-shadow: 0 0 16px rgba(239, 68, 68, 0.2);
+        }
+
+        /* Star rating */
+        .stars {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 28px;
+        }
+
+        .star {
+            font-size: 28px;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.15);
+            transition: color .2s, transform .2s;
+        }
+
+        .star.active {
+            color: #f59e0b;
+        }
+
+        .star:hover {
+            transform: scale(1.2);
+        }
+
+        /* Issues checkboxes */
+        .issues-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .issue-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: background .2s, border-color .2s;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .issue-label input {
+            accent-color: #6c63ff;
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        .issue-label:hover {
+            background: rgba(108, 99, 255, 0.08);
+            border-color: rgba(108, 99, 255, 0.3);
+        }
+
+        .issue-label:has(input:checked) {
+            background: rgba(108, 99, 255, 0.12);
+            border-color: rgba(108, 99, 255, 0.45);
+            color: #c4bbff;
+        }
+
+        /* Correct label selector */
+        .correct-label-wrap {
+            display: none;
+            margin-bottom: 28px;
+        }
+
+        .correct-label-wrap.show {
+            display: block;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 11px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+            transition: border-color .2s;
+        }
+
+        select:focus {
+            border-color: #6c63ff;
+        }
+
+        select option {
+            background: #1e1b4b;
+        }
+
+        /* Note textarea */
+        textarea {
+            width: 100%;
+            min-height: 90px;
+            padding: 13px 16px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 11px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            resize: vertical;
+            transition: border-color .2s;
+            margin-bottom: 28px;
+        }
+
+        textarea:focus {
+            border-color: #6c63ff;
+        }
+
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Submit */
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #6c63ff 0%, #3ec6e0 100%);
+            border: none;
+            border-radius: 13px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform .2s, filter .2s, box-shadow .2s;
+            box-shadow: 0 8px 24px rgba(108, 99, 255, 0.4);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+            filter: brightness(0.94);
+        }
+
+        .btn-submit:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            transform: none;
+            filter: none;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(34, 197, 94, 0.9);
+            color: #fff;
+            padding: 13px 28px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transition: opacity .3s, transform .3s;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.error {
+            background: rgba(239, 68, 68, 0.9);
+        }
+
+        /* No result */
+        .no-result {
+            text-align: center;
+            padding: 60px 32px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .no-result i {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .no-result p {
+            font-size: 15px;
+        }
+
+        @media (max-width: 500px) {
+            .result-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .top3 {
+                justify-content: center;
+            }
+
+            .issues-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Top bar -->
+    <div class="topbar">
+        <a href="{{ url_for('index') }}" class="logo">
+            <div class="logo-icon"><i class="fas fa-paw"></i></div>
+            <span class="logo-text">FaunaID</span>
+        </a>
+        <div style="display:flex;align-items:center;gap:10px;">
+            <span style="color:rgba(255,255,255,0.5);font-size:13px;display:flex;align-items:center;gap:6px;">
+                <i class="fas fa-user-circle" style="color:#7c73ff;"></i>
+                {{ session.get('fullname', session.get('username', 'User')) }}
+            </span>
+            <a href="{{ url_for('index') }}" class="btn-back"><i class="fas fa-arrow-left"></i> Quay lại</a>
+            <a href="{{ url_for('logout') }}" class="btn-back"
+                style="background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.3);color:#fca5a5;">
+                <i class="fas fa-sign-out-alt"></i> Đăng xuất
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+
+        {% if result %}
+        <!-- ── Result header ─────────────────────────────────────── -->
+        <div class="result-header">
+            {% if result.img_path %}
+            <img src="{{ result.img_path }}" class="result-thumb" alt="{{ result.species }}">
+            {% else %}
+            <div class="result-thumb-placeholder"><i class="fas fa-image"></i></div>
+            {% endif %}
+
+            <div class="result-meta">
+                <h2>{{ result.species | replace('_', ' ') | title }}</h2>
+                <div>
+                    <span class="conf"><i class="fas fa-chart-bar"></i> {{ result.confidence }}</span>
+                </div>
+                {% if result.top3 %}
+                <div class="top3">
+                    {% for item in result.top3 %}
+                    <span class="top3-item">{{ item.name | replace('_',' ') }}: {{ item.prob }}%</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ── Feedback form ─────────────────────────────────────── -->
+        <div class="form-body">
+
+            <!-- Verdict -->
+            <div class="section-title"><i class="fas fa-check-double"></i> Kết quả có chính xác không?</div>
+            <div class="verdict-row">
+                <button class="verdict-btn correct" id="btnCorrect" onclick="setVerdict(1)">
+                    <i class="fas fa-check-circle"></i> Đúng rồi
+                </button>
+                <button class="verdict-btn wrong" id="btnWrong" onclick="setVerdict(0)">
+                    <i class="fas fa-times-circle"></i> Sai rồi
+                </button>
+            </div>
+
+            <!-- Correct label (chỉ hiện khi sai) -->
+            <div class="correct-label-wrap" id="correctLabelWrap">
+                <div class="section-title"><i class="fas fa-tag"></i> Loài đúng là gì?</div>
+                <select id="correctLabel">
+                    <option value="">-- Chọn loài đúng --</option>
+                    <option value="british_shorthair">British Shorthair</option>
+                    <option value="golden_retriever">Golden Retriever</option>
+                    <option value="husky">Husky</option>
+                    <option value="persian_cat">Persian Cat</option>
+                    <option value="poodle">Poodle</option>
+                    <option value="other">Khác</option>
+                </select>
+            </div>
+
+            <!-- Star rating -->
+            <div class="section-title"><i class="fas fa-star"></i> Đánh giá trải nghiệm</div>
+            <div class="stars" id="stars">
+                <span class="star" onclick="setRating(1)">★</span>
+                <span class="star" onclick="setRating(2)">★</span>
+                <span class="star" onclick="setRating(3)">★</span>
+                <span class="star" onclick="setRating(4)">★</span>
+                <span class="star" onclick="setRating(5)">★</span>
+            </div>
+
+            <!-- Issues -->
+            <div class="section-title"><i class="fas fa-bug"></i> Vấn đề gặp phải (nếu có)</div>
+            <div class="issues-grid">
+                <label class="issue-label"><input type="checkbox" value="wrong_species"> Nhận sai loài</label>
+                <label class="issue-label"><input type="checkbox" value="low_confidence"> Độ tin cậy thấp</label>
+                <label class="issue-label"><input type="checkbox" value="slow_response"> Phản hồi chậm</label>
+                <label class="issue-label"><input type="checkbox" value="bad_ui"> Giao diện khó dùng</label>
+                <label class="issue-label"><input type="checkbox" value="chat_error"> Lỗi chat AI</label>
+                <label class="issue-label"><input type="checkbox" value="other"> Vấn đề khác</label>
+            </div>
+
+            <!-- Note -->
+            <div class="section-title"><i class="fas fa-comment-alt"></i> Ghi chú thêm</div>
+            <textarea id="noteInput" placeholder="Nhập nhận xét, góp ý của bạn..."></textarea>
+
+            <!-- Submit -->
+            <button class="btn-submit" id="submitBtn" onclick="submitFeedback()">
+                <i class="fas fa-paper-plane"></i>&nbsp; Gửi phản hồi
+            </button>
+        </div>
+
+        {% else %}
+        <!-- No result state -->
+        <div class="no-result">
+            <i class="fas fa-search"></i>
+            <p>Chưa có kết quả nhận diện nào.<br>Hãy <a href="/" style="color:#7c73ff;">tải lên một bức ảnh</a> trước!
+            </p>
+        </div>
+        {% endif %}
+
+    </div><!-- /.card -->
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const DETECTION_ID = "{{ result.detection_id if result else '' }}";
+        const PREDICTED = "{{ result.species     if result else '' }}";
+
+        let verdict = null;
+        let rating = 0;
+
+        function setVerdict(v) {
+            verdict = v;
+            document.getElementById('btnCorrect').classList.toggle('selected', v === 1);
+            document.getElementById('btnWrong').classList.toggle('selected', v === 0);
+            document.getElementById('correctLabelWrap').classList.toggle('show', v === 0);
+        }
+
+        function setRating(r) {
+            rating = r;
+            document.querySelectorAll('.star').forEach((s, i) => {
+                s.classList.toggle('active', i < r);
+            });
+        }
+
+        function showToast(msg, isError = false) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast' + (isError ? ' error' : '');
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        async function submitFeedback() {
+            if (verdict === null) { showToast('Vui lòng chọn Đúng hoặc Sai!', true); return; }
+            if (!DETECTION_ID) { showToast('Không tìm thấy kết quả để phản hồi.', true); return; }
+
+            const issues = [...document.querySelectorAll('.issues-grid input:checked')]
+                .map(cb => cb.value);
+
+            const payload = {
+                detection_id: DETECTION_ID,
+                predicted: PREDICTED,
+                is_correct: verdict,
+                correct_label: verdict === 0 ? (document.getElementById('correctLabel').value || null) : null,
+                note: document.getElementById('noteInput').value.trim() || null,
+                rating: rating || null,
+                issues: issues,
+            };
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>&nbsp; Đang gửi...';
+
+            try {
+                const res = await fetch('/feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('✅ Cảm ơn phản hồi của bạn!');
+                    setTimeout(() => window.location.href = '/', 1800);
+                } else {
+                    showToast('Lỗi: ' + (data.error || 'Không rõ'), true);
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-paper-plane"></i>&nbsp; Gửi phản hồi';
+                }
+            } catch (e) {
+                showToast('Không kết nối được server.', true);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-paper-plane"></i>&nbsp; Gửi phản hồi';
+            }
+        }
+    </script>
+</body>
+
+</html>
